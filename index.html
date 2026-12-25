@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>U1 TrendBoard — four-toolhead print-farm board</title>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#0b1020;color:#eef2ff}
+header{padding:20px 24px;display:flex;justify-content:space-between;align-items:center}
+h1{margin:0;font-size:28px} .sub{opacity:.75}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;padding:0 24px 24px}
+.card{background:#151c33;border:1px solid #26335c;border-radius:16px;padding:18px}
+.card.active{border-color:#ffd34d;box-shadow:0 0 0 2px #ffd34d33}
+.swatch{width:34px;height:34px;border-radius:50%;display:inline-block;vertical-align:middle;margin-right:10px}
+.bar{height:10px;background:#26335c;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:#ffd34d;transition:width 1s}
+.big{font-size:34px;font-weight:800}.warn{color:#ffb3b3}.ok{color:#9fe8b1}
+li{margin:8px 0}
+</style></head><body>
+<header><div><h1>🖨️ U1 TrendBoard</h1><div class="sub">Four toolheads. One glance. Live print-farm board for the Snapmaker U1.</div></div>
+<div class="big" id="clock">--:--</div></header>
+
+<section class="grid" id="heads"></section>
+
+<section class="grid">
+<div class="card"><h2>Current job</h2><p><b id="job">Dragon planter — 4 colours</b></p>
+<div class="bar"><i id="prog" style="width:62%"></i></div>
+<p><span id="pct">62%</span> · layer <span id="layer">148</span>/238 · <span id="eta">1 h 12 m left</span></p>
+<p>Next tool change: <b id="next">T3 → T1 at layer 152</b></p></div>
+
+<div class="card"><h2>Queue</h2><ul>
+<li>✅ Phone stand — PLA black + white</li>
+<li>✅ Cable clips ×12 — PETG grey</li>
+<li class="warn">⚠️ Vase gradient — needs PLA silk purple (T2 low)</li>
+<li>✅ Logo sign — 4 colours</li></ul></div>
+
+<div class="card"><h2>Trending this week</h2><ul>
+<li>🔥 Articulated dragon</li><li>🔥 Gridfinity bins</li>
+<li>🔥 Hueforge posters</li><li>🔥 Flexi keychains</li></ul>
+<p class="sub">Tap a trend to queue it with the colours already loaded.</p></div>
+</section>
+
+<script>
+const heads=[
+ {t:'T1',mat:'PLA',col:'Matte Black',hex:'#222',left:78,active:true},
+ {t:'T2',mat:'PLA Silk',col:'Purple',hex:'#8b5cf6',left:14,active:false},
+ {t:'T3',mat:'PLA',col:'White',hex:'#f5f5f5',left:64,active:false},
+ {t:'T4',mat:'PETG',col:'Grey',hex:'#9aa3b2',left:91,active:false}];
+function render(){
+ document.getElementById('heads').innerHTML=heads.map(h=>`
+ <div class="card ${h.active?'active':''}"><h2>${h.t} ${h.active?'· PRINTING':''}</h2>
+ <p><span class="swatch" style="background:${h.hex}"></span><b>${h.col}</b><br>${h.mat}</p>
+ <div class="bar"><i style="width:${h.left}%"></i></div>
+ <p class="${h.left<20?'warn':'ok'}">${h.left}% filament left${h.left<20?' — reorder soon':''}</p></div>`).join('');
+}
+render();
+let p=62;
+setInterval(()=>{p=Math.min(99,p+1);
+ document.getElementById('prog').style.width=p+'%';
+ document.getElementById('pct').textContent=p+'%';
+ document.getElementById('layer').textContent=148+Math.floor((p-62)*2);
+ document.getElementById('clock').textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+},4000);
+</script></body></html>
